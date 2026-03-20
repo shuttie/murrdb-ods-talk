@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+	<title>murrdb: I'll build redis for ML with arrow and S3</title>
+
+	<link rel="stylesheet" href="dist/reset.css" />
+	<link rel="stylesheet" href="dist/reveal.css" />
+	<link rel="stylesheet" href="dist/theme/dracula.css" />
+
+	<!-- Theme used for syntax highlighted code -->
+	<link rel="stylesheet" href="dist/plugin/highlight/monokai.css" />
+</head>
+
+<body>
+	<div class="reveal">
+		<div class="slides">
+			<section>
+				<img src="img/bender.jpg" height="500px">
+				<h4>murrdb: columnar in-memory cache for AI inference 🦀</h4>
+				<p><small>Grebennikov Roman | invite-only ODS-Berlin meetup | 2026</small></p>
+			</section>
+			<section>
+				<h2>whoami</h2>
+				<img src="img/ava.png" height="300px">
+				<ul>
+					<li>PhD in CS, quant trading, credit scoring</li>
+					<li><strong>Findify</strong>: e-commerce search, personalization</li>
+					<li><strong>Delivery Hero</strong>: food search, LLMs</li>
+					<li><strong>Opensource</strong>: Metarank, Nixiesearch, flink-scala-api</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Agenda</h2>
+				<ul>
+					<li class="fragment"><strong>Problem:</strong> how we ended up in this situation</li>
+					<li class="fragment"><strong>v0.0</strong>: ai-sloping the prototype in 2 days</li>
+					<li class="fragment"><strong>v0.1</strong>: fast, simple, cheap - pick two</li>
+					<li class="fragment"><strong>Python 🤝 Rust</strong>: o3/maturin for integration</li>
+					<li class="fragment"><strong>Future</strong>: sparse data, NVMe offload, etc.</li>
+				</ul>
+				<br><br>
+				<p class="fragment">Format: it's OK to interrupt</p>
+			</section>
+			<section>
+				<h2>Simplified ML data lifecycle</h2>
+				<p><img src="img/inference.png" height="400px"></p>
+			</section>
+			<section>
+				<h2>Case study: a ranker</h2>
+				<p><img src="img/metarank.png" height="400px"></p>
+				<ul>
+					<li><strong>Metarank</strong>: open-source</li>
+					<li><strong>DeliveryHero</strong>: industry example</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Feature stores?</h2>
+				<p><img src="img/feast.avif" height="400px"></p>
+				<p>feature stores are about data governance</p>
+			</section>
+			<section>
+				<h2>So what?</h2>
+				<p><img src="img/metarank-latency.png"></p>
+				<p>Reranking depth vs latency: YMMV, depends on data</p>
+			</section>
+			<section>
+				<h2>Revenue as a spectrum</h2>
+				<p><img src="img/where.jpg" height="400px"></p>
+				<ol>
+					<li><strong>Depth vs latency</strong>: let's max out latency budget!</li>
+					<li><strong>More features</strong>: oops we're over the budget!</li>
+				</ol>
+			</section>
+			<section>
+				<h2>There are two chairs</h2>
+				<p><img src="img/redis-pains.png"></p>
+			</section>
+			<section>
+				<h2>Feast-style layout</h2>
+				<p><img src="img/hset.jpg" height="300px"></p>
+				<ul>
+					<li>Document: a row</li>
+					<li>Features: N columns</li>
+				</ul>
+				<p>schema changes ✅ backfills ✅ latency ❌</p>
+			</section>
+			<section>
+				<h2>Blob-style layout</h2>
+				<p><img src="img/blobs.png" height="300px"></p>
+				<p>schema changes ❌ backfills ❌ latency ✅</p>
+			</section>
+			<section>
+				<h2>Protocol decoding</h2>
+				<p><img src="img/protocols.png" height="350px"></p>
+				<p>protocol decoding is not free (in python)</p>
+			</section>
+			<section>
+				<h2>Embedded RocksDB?</h2>
+				<p><img src="img/rocksdb.png" height="250px"></p>
+				<ul>
+					<li>small dataset: okey ✅</li>
+					<li>large dataset: sync times ❌ pod size ❌ scaling ❌</li>
+				</ul>
+			</section>
+			<section>
+				<h2>In a perfect world</h2>
+				<p><img src="img/girl-dream.jpg" height="300px"></p>
+				<ul>
+					<li><strong>fast</strong>: not slower than redis/rocksdb</li>
+					<li><strong>cheap</strong>: not everything in RAM - nvme/s3 offload?</li>
+					<li><strong>simple</strong>: PhD in distrubuted systems not required</li>
+				</ul>
+			</section>
+			<section>
+				<h2>murrdb v0.0</h2>
+				<p><img src="img/compare.png" height="450px"></p>
+				<p>vibe-coded with opus 4.5: apache arrow http wrapper</p>
+			</section>
+			<section>
+				<h2>🦀 I use rust btw 🦀</h2>
+				<p style="margin: 0px;"><img src="img/rust.webp" height="350px" style="margin: 0px;"></p>
+				<ul>
+					<li><strong>hype</strong>: java = boring enterprize, rust = cat ears</li>
+					<li><strong>performance</strong>: an alternative to C/C++/Zig/Java/Scala</li>
+					<li><strong>egoism</strong>: need a real project to learn smth new</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Apache Arrow</h2>
+				<p><img src="img/arrow.png" height="350px"></p>
+				<ul>
+					<li><strong>interchange format</strong>: zero-copy, language-agnostic</li>
+					<li><strong>compute</strong>: reference libs for python/java/rust</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Was it fast?</h2>
+				<p><img src="img/murr-v0.png" height="400px"></p>
+				<p><strong>NO</strong>: 90% CPU spent inside arrow::compute</p>
+			</section>
+			<section>
+				<h2>arrow::compute is for analytics</h2>
+				<video data-autoplay loop="true" src="img/arrow-butt.mp4" height="350px"></video>
+
+				<ul>
+					<li><strong>tooling ✅</strong>: high-level DSL a-la pandas/polars</li>
+					<li><strong>latency ❌</strong>: analytics is about throughput</li>
+					<li><strong>zero-copy ❌</strong>: good luck implementing sparse data</li>
+				</ul>
+			</section>
+			<section>
+				<h2>murr v0.1: design</h2>
+				<p><img src="img/overview.png" height="350px"></p>
+				<ul>
+					<li><strong>simplicity</strong>: HTTP, python-native, Arrow I/O</li>
+					<li><strong>speed</strong>: columnar storage [via POSIX mmap]</li>
+					<li><strong>costs</strong>: tiered nvme/S3 cache</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Simplicity</h2>
+				<pre><code data-trim data-noescape>
+from murr.sync import Murr
+
+# embedded local instance
+db = Murr.start_local(cache_dir="/tmp/murr")  
+
+result = db.read(
+			table="docs", 
+			keys=["doc_1", "doc_3", "doc_5"], 
+			columns=["score", "category"])
+
+print(result.to_pandas())  # look mom, zero copy!
+				</code></pre>
+				<ul>
+					<li><strong>local-first</strong>: just pip install</li>
+					<li><strong>no server needed</strong>: s3 for data sync</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Simplicity: ingestion</h2>
+				<pre><code data-trim data-noescape>
+# YOLO write
+curl -d @0000.parquet \
+     -H "Content-Type: application/vnd.apache.parquet" \
+     -XPUT http://localhost:8080/api/v1/table/yolo/write
+				</code></pre>
+				<br />
+				<ul>
+					<li><strong>YOLO mode</strong>: HTTP PUT Parquet/Arrow-IPC/JSONL</li>
+					<li><strong>pull sync</strong> (todo): pull data from Data Catalogs</li>
+				</ul>
+				<br />
+				<p>Apache Iceberg, BigQuery, Snowflake, Parquets-on-S3</p>
+			</section>
+			<section>
+				<h2>Python 🤝 Rust: the good</h2>
+				<ul>
+					<li><strong>PyO3</strong>: low-level Rust binding for Python interpreter</li>
+					<li><strong>Maturin</strong>: PyO3-based framework for Pythod modules</li>
+				</ul>
+				<p><img src="img/o3-py.png" height="150px"></p>
+				<p><img src="img/o3-rust.png" height="170px"></p>
+			</section>
+			<section>
+				<h2>Python 🤝 Rust: the ugly</h2>
+				<p>async python + async rust = async pain</p>
+				<p><img src="img/o3-async.png" height="400px"></p>
+				<p>PhD in Rust lifetimes required</p>
+			</section>
+			<section>
+				<h2>Maturin 101</h2>
+				<pre><code data-trim data-noescape>
+[build-system]
+requires = ["maturin>=1.12,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+manifest-path = "Cargo.toml"
+python-source = "python"
+module-name = "murr.libmurr"
+features = ["pyo3/extension-module"]					
+				</code></pre>
+				<ul>
+					<li><strong>multi-lang</strong>: rust code as a sub-module</li>
+					<li><strong>seamless</strong>: automated building</li>
+				</ul>
+				<p><img src="img/maturin-develop.png" height="200px" style="margin: 0px;"></p>
+			</section>
+			<section>
+				<h2>Costs: serverless mode</h2>
+				<p><img src="img/s3-sync.png" height="250px"></p>
+				<ul>
+					<li><strong>write path:</strong> Lucene-like append-only segments</li>
+					<li><strong>read path:</strong> segment replication, no state inside readers</li>
+				</ul>
+				<p>v0.1: like RocksDB, but with S3 sync</p>
+			</section>
+			<section>
+				<h2>Costs: server mode</h2>
+				<p><img src="img/server-mode.png" height="300px"></p>
+				<ul>
+					<li><strong>zero-copy</strong>: no protocol parsing</li>
+					<li><strong>scaling</strong>: separate scaling of storage/compute</li>
+				</ul>
+				<p>v0.1: like Redis, but with NVMe/S3 offload</p>
+			</section>
+			<section>
+				<h2>Speed</h2>
+				<p><img src="img/bench.png" height="400px"></p>
+				<ul>
+					<li><strong>show me the numbers</strong>: vs Redis/RocksDB/Postgres</li>
+					<li><strong>raw vs e2e</strong>: is Python decoding slow?</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Raw performance</h2>
+				<p>🦀: time-to-first-byte, 100M rows, 10 f32 columns, 1K req-sz</p>
+				<img src="img/bench-ttfb.png" height="400px">
+			</section>
+			<section>
+				<h2>Raw performance: wtf</h2>
+				<img src="img/bench-ttfb.png" height="300px">
+				<ul>
+					<li><strong>Redis</strong>: same mem usage, 2x slower</li>
+					<li><strong>RocksDB</strong>: fast ingestion, much less RAM?</li>
+				</ul>
+			</section>
+			<section>
+				<h2>e2e performance</h2>
+				<p>🐍: protocol decode + to_pandas(), same load</p>
+				<p><img src="img/bench-e2e.png" height="300px"></p>
+				<ul>
+					<li><strong>python is not slow</strong>: ~1ms extra for reads</li>
+					<li><strong>omg writes</strong>: python for-loops, no vectorization</li>
+				</ul>
+			</section>
+			<section>
+				<img src="img/not-great.gif" height="300px">
+				<ul>
+					<li><strong>Latency ✅</strong>: 2x is nice, but Redis is already fast</li>
+					<li><strong>Simplicity ✅</strong>: a subjective thing, YMMV</li>
+					<li><strong>Costs ❌</strong>: in-mem mode is ~same as Redis</li>
+				</ul>
+				<br /><br />
+				<p>what if your data is bigger than RAM? 🤔</p>
+			</section>
+			<section>
+				<h2>Costs: a RocksDB perspective</h2>
+				<img src="img/mmap-vs-iouring.png">
+				<p>~same when segment fits into block cache</p>
+			</section>
+			<section>
+				<h2>Going beyond RAM</h2>
+				<p>Modern NVMe drives are embarrasingly parallel!</p>
+				<p><img src="img/qd.jpg" height="350px" style="margin: 0px;"></p>
+				<ul>
+					<li><strong>sequential QD=1</strong>: ~5K iops</li>
+					<li><strong>parallel QD=256</strong>: 200K iops</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Napkin math: full NVMe offload</h2>
+				<p><img src="img/aws-latency.png" height="200px"></p>
+				<ul>
+					<li><strong>Request</strong>: 200 rows, 50 cols = 10K reads</li>
+					<li><strong>NVMe QD=1</strong>: 10000 * 0.1ms = 1000ms</li>
+					<li><strong>NVME QD=256</strong>10000/256 * 0.1ms = 4ms</li>
+				</ul>
+				<p>wait, what about S3?</p>
+			</section>
+			<section>
+				<h2>Napkin math: full S3 offload</h2>
+				<p style="margin: 0px;"><img src="img/s3-throughput.png" height="400px" style="margin: 0px;"></p>
+				<ul>
+					<li><strong>Request</strong>: 10K 4kb reads = 300 Mbit/s</li>
+					<li><strong>S3 express</strong>: 10K reads = 3..10 ms ✅</li>
+					<li><strong>S3 regular</strong>: 10K reads = 30..100 ms ❌</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Napkin math: S3 offload costs</h2>
+				<img src="img/s3-cost.png" height="300px">
+				<ul>
+					<li><strong>Price</strong>: S3=0.0004$/1K S3e=0.00003$/1K</li>
+					<li><strong>Load</strong>: 100rps = 2.6B req/month</li>
+					<li><strong>S3 regular</strong>: 1030$/month ✅</li>
+					<li><strong>S3 express</strong>: 80+10=90$/month ✅</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Future plans: tech</h2>
+				<img src="img/plans.png" height="250px">
+				<ul>
+					<li><strong>Storage</strong>: migrate to async - io_uring + s3</li>
+					<li><strong>Docs</strong>: no docs = red flag (but noone reads them)</li>
+					<li><strong>Shitpost</strong>: modern way of tech marketing</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Future plans: life</h2>
+				<img src="img/unicorn.jpg" height="300px">
+				<ul>
+					<li><strong>Distribution</strong>: tech is easy, selling is hard</li>
+					<li><strong>Open core</strong>: noone pays for open-source</li>
+					<li><strong>Feature stores</strong>: no life there, dead end</li>
+				</ul>
+			</section>
+			<section>
+				<h2>Links</h2>
+				<ul>
+					<li>
+						<strong>Murrdb</strong>: <a href="https://github.com/murrdb/murr">github.com/murrdb/murr</a>
+					</li>
+					<li>
+						<strong>Benchmark</strong>: <a
+							href="https://github.com/murrdb/murr-benchmark">github.com/murrdb/murr-benchmark</a>
+					</li>
+					<li><strong>Telegram:</strong>: <a href="https://t.me/shuttie">t.me/shuttie</a></li>
+					<li>
+						<strong>Linkedin: </strong>
+					</li>
+
+				</ul>
+				<p><img src="img/qr.png" height="300px"></p>
+			</section>
+		</div>
+	</div>
+
+	<script src="dist/reveal.js"></script>
+	<script src="dist/plugin/notes.js"></script>
+	<script src="dist/plugin/markdown.js"></script>
+	<script src="dist/plugin/highlight.js"></script>
+	<script>
+		// More info about initialization & config:
+		// - https://revealjs.com/initialization/
+		// - https://revealjs.com/config/
+		Reveal.initialize({
+			hash: true,
+			history: true,
+			controls: true,
+			progress: true,
+			width: 1200,
+			transition: 'none',
+			slideNumber: true,
+
+			// Learn about plugins: https://revealjs.com/plugins/
+			plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
+		});
+	</script>
+</body>
+
+</html>
