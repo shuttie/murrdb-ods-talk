@@ -3,16 +3,9 @@
 
 <head>
 	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 	<title>murrdb: I'll build redis for ML with arrow and S3</title>
-
-	<link rel="stylesheet" href="dist/reset.css" />
-	<link rel="stylesheet" href="dist/reveal.css" />
-	<link rel="stylesheet" href="dist/theme/dracula.css" />
-
-	<!-- Theme used for syntax highlighted code -->
-	<link rel="stylesheet" href="dist/plugin/highlight/monokai.css" />
 </head>
 
 <body>
@@ -371,17 +364,24 @@ features = ["pyo3/extension-module"]
 		</div>
 	</div>
 
-	<script src="dist/reveal.js"></script>
-	<script src="dist/plugin/notes.js"></script>
-	<script src="dist/plugin/markdown.js"></script>
-	<script src="dist/plugin/highlight.js"></script>
-	<script>
+	<script type="module">
+		import Reveal from 'reveal.js';
+		import RevealNotes from 'reveal.js/plugin/notes';
+		import RevealMarkdown from 'reveal.js/plugin/markdown';
+		import RevealHighlight from 'reveal.js/plugin/highlight';
+
+		import 'reveal.js/reset.css';
+		import 'reveal.js/reveal.css';
+		import 'reveal.js/theme/dracula.css';
+
+		// Theme used for syntax highlighted code
+		import 'reveal.js/plugin/highlight/monokai.css';
+
 		// More info about initialization & config:
 		// - https://revealjs.com/initialization/
 		// - https://revealjs.com/config/
 		Reveal.initialize({
 			hash: true,
-			history: true,
 			controls: true,
 			progress: true,
 			width: 1200,
